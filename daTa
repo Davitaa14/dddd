@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>სკოლამდელი განათლებისა და აღზრდის ტესტი</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --background-color: #f5f7fa;
+            --text-color: #2c3e50;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #1a365d;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 10px;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: #e1f5fe;
+            color: #0288d1;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            background: #f8f9fa;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .option-item.selected {
+            background: #ebf8ff;
+            border-color: var(--primary-color);
+            color: #2b6cb0;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: background 0.2s ease;
+        }
+
+        .btn-next {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-next:hover {
+            background-color: #357abd;
+        }
+
+        .btn-prev {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-prev:hover {
+            background-color: #7f8c8d;
+        }
+
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* Result Styles */
+        .results-container {
+            display: none;
+        }
+
+        .score-summary {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f0fff4;
+            border: 2px solid #c6f6d5;
+            border-radius: 10px;
+        }
+
+        .score-big {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--success-color);
+        }
+
+        .review-section {
+            margin-top: 30px;
+        }
+
+        .review-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-q {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .review-ans {
+            font-size: 14px;
+            margin-left: 15px;
+        }
+
+        .ans-correct { color: var(--success-color); font-weight: 500; }
+        .ans-wrong { color: var(--danger-color); font-weight: 500; }
+        .ans-actual { color: #7f8c8d; }
+
+        .btn-restart {
+            background-color: var(--success-color);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            font-size: 16px;
+        }
+        .btn-restart:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="quiz-card">
+        <h1>სკოლამდელი აღზრდისა და განათლების კომპლექსური ტესტი</h1>
+        
+        <div class="quiz-info">
+            <span id="category-display">თემა</span>
+            <span id="question-counter">კითხვა 1 / 40</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="category-tag" id="tag">საქართველოს კანონმდებლობა</div>
+            <div class="question-text" id="question-text">აქ გამოჩნდება კითხვა?</div>
+            <ul class="options-list" id="options-list">
+                </ul>
+        </div>
+
+        <div class="navigation">
+            <button class="btn-prev" id="btn-prev" onclick="prevQuestion()" disabled>უკან</button>
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">შემდეგი</button>
+        </div>
+    </div>
+
+    <div class="container results-container" id="results-card">
+        <h1>ტესტის შედეგები</h1>
+        <div class="score-summary">
+            <p>თქვენი საბოლოო ქულაა:</p>
+            <div class="score-big" id="score-text">0 / 40</div>
+            <p id="percentage-text">0% სწორი პასუხები</p>
+        </div>
+
+        <div class="review-section">
+            <h3>დეტალური მიმოხილვა:</h3>
+            <div id="review-list">
+                </div>
+        </div>
+
+        <button class="btn-restart" onclick="restartQuiz()">ტესტის თავიდან დაწყება</button>
+    </div>
+
+    <script>
+        // ტესტის მონაცემთა ბაზა (40 კითხვა)
+        const quizData = [
+            // ნაწილი 1: საქართველოს კანონი ადრეული და სკოლამდელი აღზრდისა და განათლების შესახებ (1-10)
+            {
+                category: "საქართველოს კანონი",
+                question: "რა ასაკის ბავშვს მოიცავს „ადრეული აღზრდა და განათლება“ კანონის მიხედვით?",
+                options: ["დაბადებიდან 2 წლამდე", "2 წლიდან 6 წლამდე", "3 წლიდან 5 წლამდე", "დაბადებიდან 3 წლამდე"],
+                correct: 0
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "რა ასაკიდან იწყება „სკოლამდელი აღზრდა და განათლება“ კანონის თანახმად?",
+                options: ["1 წლიდან", "2 წლიდან", "3 წლიდან", "4 წლიდან"],
+                correct: 1
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "რა არის სკოლამდელი აღზრდისა და განათლების მომსახურების სავალდებულო კომპონენტი?",
+                options: ["უცხო ენის ინტენსიური სწავლება", "სასკოლო მზაობის პროგრამა", "სპორტული წრეები", "მუსიკალური განათლება"],
+                correct: 1
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "ვინ არის „აღმზრდელი“ კანონის განმარტებით?",
+                options: ["პირი, რომელიც დაწესებულებაში სააღმზრდელო-პედაგოგიურ საქმიანობას ახორციელებს", "პირი, რომელიც ეხმარება აღმზრდელ-პედაგოგს და ახორციელებს ბავშვის მოვლისა და სააღმზრდელო ფუნქციებს", "ბაღის მეთოდისტი ან კოორდინატორი", "დაწესებულების ფსიქოლოგი"],
+                correct: 1
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "ვინ აფუძნებს და მართავს საჯარო ადრეული და სკოლამდელი აღზრდისა და განათლების დაწესებულებებს?",
+                options: ["განათლებისა და მეცნიერების სამინისტრო", "ოკუპირებული ტერიტორიებიდან დევნილთა, შრომის, ჯანმრთელობისა და სოციალური დაცვის სამინისტრო", "შესაბამისი მუნიციპალიტეტი", "კერძო ინვესტორები"],
+                correct: 2
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "რა ეწოდება კანონით გაწერილ სავალდებულო პროცედურას, რომლის გავლის შემდეგაც დაწესებულება მოიპოვებს შესაბამისი საქმიანობის განხორციელების უფლებამოსილებას?",
+                options: ["ლიცენზირება", "აკრედიტაცია", "ავტორიზაცია", "რეგისტრაცია"],
+                correct: 2
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "რომელი წლიდან ამოქმედდა კანონის ძირითადი მუხლები (1-14 მუხლები და სხვა)?",
+                options: ["2016 წლიდან", "2017 წლიდან", "2018 წლიდან", "2020 წლიდან"],
+                correct: 1
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "რომელი საერთაშორისო ხელშეკრულებაა აღნიშნული კანონში, როგორც ადრეული და სკოლამდელი განათლების სფეროს ერთ-ერთი საკანონმდებლო საფუძველი?",
+                options: ["ადამიანის უფლებათა საყოველთაო დეკლარაცია", "ბავშვის უფლებათა კონვენცია", "ევროპის სოციალური ქარტია", "ჟენევის კონვენცია"],
+                correct: 1
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "რა არის „ადრეული და სკოლამდელი განათლების სახელმწიფო სტანდარტი“?",
+                options: ["დოკუმენტი, რომელიც ადგენს ბაღის თანამშრომელთა ხელფასებს", "დოკუმენტი, რომელიც განსაზღვრავს ბავშვის ყოვლმხრივი განვითარების შედეგებს დაბადებიდან სასკოლო მზაობის პროგრამის დაწყებამდე და ხარისხის მახასიათებლებს", "ბაღის შენობის ტექნიკური რეგლამენტი", "კვების რაციონის სტანდარტი"],
+                correct: 1
+            },
+            {
+                category: "საქართველოს კანონი",
+                question: "ვის აქვს უფლება ისარგებლოს უფასო საჯარო სკოლამდელი განათლებით საქართველოში?",
+                options: ["მხოლოდ სოციალურად დაუცველ ბავშვებს", "მხოლოდ მუნიციპალიტეტში რეგისტრირებულ საქართველოს მოქალაქეებს", "ყველა ბავშვს შესაბამისი ასაკიდან (საყოველთაო ხელმისაწვდომობის პრინციპი)", "მხოლოდ მრავალშვილიანი ოჯახების შვილებს"],
+                correct: 2
+            },
+
+            // ნაწილი 2: აღმზრდელ-პედაგოგის პროფესიული სტანდარტი (მთავრობის №478 დადგენილება) (11-20)
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "ვისთვის არის სავალდებულო აღმზრდელ-პედაგოგის პროფესიული სტანდარტი?",
+                options: ["მხოლოდ საჯარო ბაღების აღმზრდელებისთვის", "მხოლოდ კერძო ბაღების აღმზრდელებისთვის", "ნებისმიერი სამართლებრივი ფორმით დაფუძნებული დაწესებულების აღმზრდელ-პედაგოგისათვის", "მხოლოდ სასკოლო მზაობის ჯგუფის მასწავლებლებისთვის"],
+                correct: 2
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "რომელი მთავრობის დადგენილებით რეგულირდება ბავშვთა დაცვის მიმართვიანობის (რეფერირების) პროცედურები, რომელიც აღმზრდელ-პედაგოგმა უნდა იცოდეს?",
+                options: ["№478 დადგენილებით", "№437 დადგენილებით (2016 წლის 12 სექტემბერი)", "№220 დადგენილებით", "№536 დადგენილებით"],
+                correct: 1
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "რას ნიშნავს ტერმინი „უნივერსალური დიზაინი“ სტანდარტის მიხედვით?",
+                options: ["ბაღის ფორმის ერთიანი დიზაინი", "გარემოს, შენობებისა და რესურსების ისეთი მოწყობა, რომ მაქსიმალურად ხელმისაწვდომი იყოს ყველასთვის, მათ შორის შშმ პირებისთვის", "მხოლოდ სათამაშოების თანამედროვე დიზაინი", "ეზოს გამწვანების გეგმა"],
+                correct: 1
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "რას ეწოდება „ღია მასალა“ პროფესიული სტანდარტის მიხედვით?",
+                options: ["სათამაშოები, რომლებიც მხოლოდ ღია ცის ქვეშ გამოიყენება", "ბუნებრივი ან ქარხნული მასალა, რომლის გამოყენებაც ბავშვს მრავალფეროვანი გზით შეუძლია და ხელს უწყობს შემოქმედებითობას", "წიგნები და ჟურნალები, რომლებიც ყველასთვის ხელმისაწვდომია", "მხოლოდ პლასტმასის სათამაშოები"],
+                correct: 1
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "ჩამოთვლილთაგან რომელია „მეორადი მასალის“ მაგალითი სტანდარტის მიხედვით?",
+                options: ["ახალი ნაყიდი ფერადი ფანქრები", "კენჭები, ფოთლები და ტოტები", "ერთხელ უკვე გამოყენებული რესურსები, როგორიცაა ღილები, თოკები, ძველი ჟურნალები, მუყაოს კოლოფები", "ქარხნული პლასტილინი"],
+                correct: 2
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "რას გულისხმობს ტერმინი „ტრანზიცია“ ადრეულ და სკოლამდელ განათლებაში?",
+                options: ["ბავშვის ერთი სათამაშოდან მეორეზე გადასვლას", "ბავშვის გადასვლას ოჯახიდან ბაღში, ან ბაღიდან დაწყებითი საფეხურის პირველ კლასში", "აღმზრდელის ერთი ჯგუფიდან მეორეში გადაყვანას", "ბაღის შენობის რეაბილიტაციას"],
+                correct: 1
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "რომელი სამართლებრივი აქტით დამტკიცდა აღმზრდელ-პედაგოგის პროფესიული სტანდარტი?",
+                options: ["საქართველოს პარლამენტის კანონით", "განათლების მინისტრის ბრძანებით", "საქართველოს მთავრობის №478 დადგენილებით", "მუნიციპალიტეტის მერის ბრძანებულებით"],
+                correct: 2
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "ჩამოთვლილთაგან რომელია ბავშვის განვითარების სფერო, რომლის მიღწევებსაც წარმართავს აღმზრდელ-პედაგოგი?",
+                options: ["ფიზიკური და სენსორული განვითარება", "სოციალურ-ემოციური განვითარება", "კომუნიკაციური უნარები, ენა და მეტყველება", "ყველა ზემოთ ჩამოთვლილი"],
+                correct: 3
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "რა არის „ბავშვის ინდივიდუალური პორტფოლიო“?",
+                options: ["ბავშვის სამედიცინო ბარათი", "კრებული, რომელიც მოიცავს ბავშვის ნამუშევრებს, დაკვირვების ჩანაწერებსა და მის განვითარებაზე ინფორმაციას", "ბავშვის პირადი ჩანთა, რომლითაც ბაღში დადის", "მშობელთა კრების ოქმები"],
+                correct: 1
+            },
+            {
+                category: "პროფესიული სტანდარტი",
+                question: "რა ვალდებულება აქვს აღმზრდელ-პედაგოგს ბავშვზე ძალადობის ეჭვის ან აღმოჩენის შემთხვევაში?",
+                options: ["არ ჩაერიოს ოჯახურ საქმეში", "მოახდინოს შესაბამისი რეაგირება და ითანამშრომლოს რეფერირების უწყებებთან (სახელმწიფო ზრუნვის სააგენტო, პოლიცია)", "მხოლოდ მეზობლებს შეატყობინოს", "დაელოდოს, სანამ ბავშვი თავად მოითხოვს დახმარებას"],
+                correct: 1
+            },
+
+            // ნაწილი 3: ფიზიკური გარემოს მოწყობა (21-30)
+            {
+                category: "ფიზიკური გარემო",
+                question: "როგორი ფერის უნდა იყოს კედლები და ფარდები ჯგუფის ოთახში მყუდრო გარემოს შესაქმნელად?",
+                options: ["მკვეთრი და კაშკაშა (წითელი, ყვითელი)", "ნეიტრალური ფერის", "მხოლოდ მუქი შავი ან ყავისფერი", "ჭრელი და მრავალფეროვანი ნახატებით გადატვირთული"],
+                correct: 1
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "როგორი ფაქტურის ავეჯია რეკომენდებული ჯგუფის ოთახის მოსაწყობად?",
+                options: ["ლითონის ცივი კონსტრუქციები", "პლასტმასის მკვეთრი ფერის ავეჯი", "ხის ფაქტურის ავეჯი", "მინის გამჭვირვალე ავეჯი"],
+                correct: 2
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "რომელი პრინციპი მოითხოვს, რომ ფიზიკური გარემო იძლეოდეს ცვლილებების, ავეჯის გადაადგილებისა და რესურსების დამატების შესაძლებლობას?",
+                options: ["გარემოს მოქნილობა", "გარემოს სტატიკურობა", "ვიზუალური ნიშნების პრინციპი", "სიმეტრიის პრინციპი"],
+                correct: 0
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "რომელი სივრცის/ცენტრის მოწყობისასაა აუცილებელი, რომ იატაკი და ავეჯი ადვილად სუფთავდებოდეს სველი წესით?",
+                options: ["მხოლოდ წიგნის სივრცის", "ხელოვნებისა და კვლევების სივრცეების", "დრამატული თამაშების სივრცის", "მოსასვენებელი სივრცის"],
+                correct: 1
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "რომელი რესურსები მიეკუთვნება „სენსორული სივრცის“ ძირითად მასალებს?",
+                options: ["ძველი ტელეფონი, რადიო, კოსტიუმები", "წიგნები, ილუსტრაციები, ასოების ბარათები", "კინეტიკური ქვიშა, მანანის ბურღული, ყინულის ნატეხები, წყალი", "დიდი ხის კუბები და კონსტრუქტორები"],
+                correct: 2
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "რა სახის ნივთებია მიზანშეწონილი დრამატული თამაშების სივრცეში რეალისტური გარემოს შესაქმნელად?",
+                options: ["მხოლოდ ძვირადღირებული ელექტრონული სათამაშოები", "რეალური ძველი საგნები (ტელეფონი, საათი, რადიო), სამზარეულოს ჭურჭელი, სამოსი", "მიკროსკოპები და ქიმიური სინჯარები", "ქვიშა და წყალი"],
+                correct: 1
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "რა მიზანს ემსახურება მასალების შენახვის თაროებზე ვიზუალური ნიშნების/მარკერების არსებობა?",
+                options: ["ოთახის გაფორმებას ლამაზი ნახატებით", "ბავშვის მიერ ნივთების დამოუკიდებლად აღებასა და თავის ადგილზე დაბრუნებას", "მხოლოდ აღმზრდელის დასახმარებლად", "ავტორიზაციის კომისიის მოსახიბლად"],
+                correct: 1
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "ჩამოთვლილთაგან რომელი ნივთები ქმნის ჯგუფში სახლისა და კომფორტის ელემენტებს?",
+                options: ["ლარნაკი, ფარდები, რბილი ხალიჩა, სავარძელი", "რკინის კარადები და საოფისე სკამები", "მხოლოდ პლასტმასის მაგიდები", "სადეზინფექციო ხსნარების თარო"],
+                correct: 0
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "კურიკულუმის მიზნებიდან გამომდინარე, როგორ უნდა იყოს ორგანიზებული ჯგუფის ოთახი?",
+                options: ["ერთი მთლიანი დიდი სივრცე, ყოველგვარი დაყოფის გარეშე", "სხვადასხვა სათამაშო/სასწავლო სივრცეებად (ცენტრებად) დაყოფილი", "მერხებითა და დაფით, როგორც სასკოლო საკლასო ოთახი", "მხოლოდ საძინებელ ოთახად"],
+                correct: 1
+            },
+            {
+                category: "ფიზიკური გარემო",
+                question: "რა უნდა იქნას გათვალისწინებული ფიზიკური გარემოს დაგეგმვისას?",
+                options: ["ბავშვის განვითარების სტანდარტი და პროგრამის ხარისხის სტანდარტი", "კურიკულუმის მიზნები", "ოთახის ფიზიკური მახასიათებლები", "ყველა ზემოთ ჩამოთვლილი"],
+                correct: 3
+            },
+
+            // ნაწილი 4: საბავშვო ბაღების წესდება (გურჯაანის მაგალითზე) (31-40)
+            {
+                category: "ბაღების წესდება",
+                question: "რა სამართლებრივი ფორმით არის დაფუძნებული „გურჯაანის სკოლამდელი სააღმზრდელო დაწესებულებების გაერთიანება“?",
+                options: ["სააქციო საზოგადოება (სს)", "შეზღუდული პასუხისმგებლობის საზოგადოება (შპს)", "არასამეწარმეო (არაკომერციული) იურიდიული პირი (ააიპ)", "საჯარო სამართლის იურიდიული პირი (სსიპ)"],
+                correct: 2
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "ვინ ამტკიცებს გაერთიანების წესდებას და ვინ იღებს გადაწყვეტილებას მასში ცვლილებების შეტანის შესახებ?",
+                options: ["გაერთიანების დირექტორი", "გურჯაანის მუნიციპალიტეტის მერი", "საკრებულოს თავმჯდომარე", "ბაღის აღმზრდელები ერთობლივად"],
+                correct: 1
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "რა სახსრებით ფინანსდება მუნიციპალური ბაღების გაერთიანება წესდების მიხედვით?",
+                options: ["მხოლოდ მშობლების მიერ გადახდილი ყოველთვიური გადასახადით", "მუნიციპალიტეტის ბიუჯეტიდან და კანონმდებლობით ნებადართული სხვა შემოსავლებით", "მხოლოდ უცხოური გრანტებით", "მხოლოდ კომერციული საქმიანობით"],
+                correct: 1
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "ლიკვიდაციის შედეგად დარჩენილი ქონების მიღებაზე უფლებამოსილ პირებს ვინ განსაზღვრავს?",
+                options: ["სასამართლო", "გაერთიანების კრედიტორები", "მუნიციპალიტეტის მერი", "საჯარო რეესტრი"],
+                correct: 2
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "რა შემთხვევაშია შესაძლებელი გაერთიანების ლიკვიდაციისას ქონების გასხვისება?",
+                options: ["თუ გასხვისება ხელს უწყობს მიზნების განხორციელებას, ემსახურება საქველმოქმედო მიზნებს ან გადაეცემა სხვა ააიპ-ს", "ნებისმიერ დროს, დირექტორის პირადი სურვილით", "თუ ქონება ძველია და აღარ სჭირდებათ", "ქონების გასხვისება კატეგორიულად აკრძალულია"],
+                correct: 0
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "როდიდან ითვლება გაერთიანების ლიკვიდაციის პროცესი დაწყებულად?",
+                options: ["მერის მიერ შესაბამისი გადაწყვეტილების ხელმოწერის დღიდან", "მეწარმეთა და არასამეწარმეო იურიდიული პირების რეესტრში რეგისტრაციის მომენტიდან", "გაზეთში განცხადების გამოქვეყნებიდან", "ბაღების მუშაობის ფაქტობრივი შეწყვეტის დღიდან"],
+                correct: 1
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "ვის აქვს უფლება გამოვიდეს მოსარჩელედ ან მოპასუხედ სასამართლოში გაერთიანების სახელით?",
+                options: ["ნებისმიერ აღმზრდელს", "თავად გაერთიანებას, როგორც იურიდიულ პირს, თავისი უფლებამოსილი წარმომადგენლის მეშვეობით", "მხოლოდ მუნიციპალიტეტის იურისტს", "მხოლოდ მშობელთა კომიტეტს"],
+                correct: 1
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "აქვს თუ არა უფლება გაერთიანებას ჰქონდეს საკუთარი ბალანსი, ბეჭედი და შტამპი?",
+                options: ["არა, რადგან ის პირდაპირ მუნიციპალიტეტის მერიის განყოფილებაა", "დიახ, მას აქვს საკუთარი ბალანსი, ბეჭედი, შტამპი და იურიდიული პირის სხვა რეკვიზიტები", "მხოლოდ ბეჭედი, ბალანსის გარეშე", "მხოლოდ შტამპი და ანგარიში"],
+                correct: 1
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "რა პროცედურები უნდა განხორციელდეს გაერთიანების ლიკვიდაციის პროცესში?",
+                options: ["უნდა დასრულდეს მიმდინარე საქმეები, დადგინდეს მოთხოვნები, დაკმაყოფილდნენ კრედიტორები და ქონება გამოიხატოს ფულში", "სასწრაფოდ უნდა დაიშალოს ბავშვთა ჯგუფები", "უნდა განადგურდეს ყველა არსებული დოკუმენტი", "უნდა მოხდეს თანამშრომელთა სხვაგან გადამზადება"],
+                correct: 0
+            },
+            {
+                category: "ბაღების წესდება",
+                question: "ვინ ახორციელებს გაერთიანების ლიკვიდაციას პრაქტიკულად?",
+                options: ["საგადასახადო ინსპექცია", "ხელმძღვანელობის უფლებამოსილებით აღჭურვილი პირი/პირები (ლიკვიდატორი)", "მშობელთა საბჭო", "საპატრულო პოლიცია"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        // ტესტის ჩატვირთვა
+        function loadQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // კატეგორიის და ნომრის განახლება
+            document.getElementById('category-display').innerText = "კატეგორია: " + currentQuestion.category;
+            document.getElementById('tag').innerText = currentQuestion.category;
+            document.getElementById('question-counter').innerText = `კითხვა ${currentQuestionIndex + 1} / ${quizData.length}`;
+            
+            // კითხვის ტექსტი
+            document.getElementById('question-text').innerText = currentQuestion.question;
+            
+            // პროგრესის ბარი
+            const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress').style.width = `${progressPercent}%`;
+
+            // პასუხების სიის გასუფთავება და შევსება
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+
+            currentQuestion.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    li.className += ' selected';
+                }
+                li.innerText = option;
+                li.onclick = () => selectOption(index);
+                optionsList.appendChild(li);
+            });
+
+            // ღილაკების მართვა
+            document.getElementById('btn-prev').disabled = currentQuestionIndex === 0;
+            if (currentQuestionIndex === quizData.length - 1) {
+                document.getElementById('btn-next').innerText = "დასრულება";
+            } else {
+                document.getElementById('btn-next').innerText = "შემდეგი";
+            }
+        }
+
+        // პასუხის არჩევა
+        function selectOption(index) {
+            userAnswers[currentQuestionIndex] = index;
+            
+            // ვიზუალურად მონიშვნა
+            const items = document.querySelectorAll('.option-item');
+            items.forEach((item, idx) => {
+                if (idx === index) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+        }
+
+        // შემდეგი კითხვა
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert("გთხოვთ, აირჩიოთ ერთ-ერთი პასუხი გადასვლამდე!");
+                return;
+            }
+
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // წინა კითხვა
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        // შედეგების ჩვენება
+        function showResults() {
+            document.getElementById('quiz-card').style.display = 'none';
+            document.getElementById('results-card').style.display = 'block';
+
+            let score = 0;
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            quizData.forEach((data, index) => {
+                const isCorrect = userAnswers[index] === data.correct;
+                if (isCorrect) score++;
+
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'review-item';
+
+                const qText = document.createElement('p');
+                qText.className = 'review-q';
+                qText.innerText = `${index + 1}. ${data.question}`;
+                reviewItem.appendChild(qText);
+
+                const userAns = document.createElement('p');
+                userAns.className = 'review-ans ' + (isCorrect ? 'ans-correct' : 'ans-wrong');
+                userAns.innerText = `თქვენი პასუხი: ${data.options[userAnswers[index]]}`;
+                reviewItem.appendChild(userAns);
+
+                if (!isCorrect) {
+                    const correctAns = document.createElement('p');
+                    correctAns.className = 'review-ans ans-actual';
+                    correctAns.innerText = `სწორი პასუხი: ${data.options[data.correct]}`;
+                    reviewItem.appendChild(correctAns);
+                }
+
+                reviewList.appendChild(reviewItem);
+            });
+
+            // ქულების ჩაწერა
+            document.getElementById('score-text').innerText = `${score} / ${quizData.length}`;
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('percentage-text').innerText = `${percentage}% სწორი პასუხები`;
+        }
+
+        // თავიდან დაწყება
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            document.getElementById('quiz-card').style.display = 'block';
+            document.getElementById('results-card').style.display = 'none';
+            loadQuestion();
+        }
+
+        // პირველადი ჩატვირთვა
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
